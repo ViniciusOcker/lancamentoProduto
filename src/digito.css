@@ -1,0 +1,87 @@
+.digito{
+  margin: 10px;
+  position: relative;
+}
+.digito *{
+  background-color: white;
+  position: relative;
+  transition: all 1s;
+}
+.digito .segmento-1,
+.digito .segmento-2,
+.digito .segmento-3,
+.digito .segmento-4,
+.digito .segmento-5,
+.digito .segmento-6,
+.digito .segmento-7{
+  opacity: 0;
+}
+.digito-numero-0.digito .segmento-1,
+.digito-numero-0.digito .segmento-2,
+.digito-numero-0.digito .segmento-3,
+.digito-numero-0.digito .segmento-5,
+.digito-numero-0.digito .segmento-6,
+.digito-numero-0.digito .segmento-7{
+  opacity: 1;
+}
+.digito-numero-1.digito .segmento-3,
+.digito-numero-1.digito .segmento-6{
+  opacity: 1;
+}
+.digito-numero-2.digito .segmento-1,
+.digito-numero-2.digito .segmento-3,
+.digito-numero-2.digito .segmento-4,
+.digito-numero-2.digito .segmento-5,
+.digito-numero-2.digito .segmento-7{
+  opacity: 1;
+}
+.digito-numero-3.digito .segmento-1,
+.digito-numero-3.digito .segmento-3,
+.digito-numero-3.digito .segmento-4,
+.digito-numero-3.digito .segmento-6,
+.digito-numero-3.digito .segmento-7{
+  opacity: 1;
+}
+.digito-numero-4.digito .segmento-2,
+.digito-numero-4.digito .segmento-3,
+.digito-numero-4.digito .segmento-4,
+.digito-numero-4.digito .segmento-6{
+  opacity: 1;
+}
+.digito-numero-5.digito .segmento-1,
+.digito-numero-5.digito .segmento-2,
+.digito-numero-5.digito .segmento-4,
+.digito-numero-5.digito .segmento-6,
+.digito-numero-5.digito .segmento-7{
+  opacity: 1;
+}
+.digito-numero-6.digito .segmento-1,
+.digito-numero-6.digito .segmento-2,
+.digito-numero-6.digito .segmento-4,
+.digito-numero-6.digito .segmento-5,
+.digito-numero-6.digito .segmento-6,
+.digito-numero-6.digito .segmento-7{
+  opacity: 1;
+}
+.digito-numero-7.digito .segmento-1,
+.digito-numero-7.digito .segmento-3,
+.digito-numero-7.digito .segmento-6{
+  opacity: 1;
+}
+.digito-numero-8.digito .segmento-1,
+.digito-numero-8.digito .segmento-2,
+.digito-numero-8.digito .segmento-3,
+.digito-numero-8.digito .segmento-4,
+.digito-numero-8.digito .segmento-5,
+.digito-numero-8.digito .segmento-6,
+.digito-numero-8.digito .segmento-7{
+  opacity: 1;
+}
+.digito-numero-9.digito .segmento-1,
+.digito-numero-9.digito .segmento-2,
+.digito-numero-9.digito .segmento-3,
+.digito-numero-9.digito .segmento-4,
+.digito-numero-9.digito .segmento-6,
+.digito-numero-9.digito .segmento-7{
+  opacity: 1;
+}
