@@ -28,7 +28,7 @@ class Time extends React.Component {
             <DoisPontos tamanho={tamanho}/>
         </>
     }
-    return (<div style={{display: 'flex'}}>
+    return (<div style={{display: 'flex', alignSelf: 'center', height: (36 * tamanho) + 'px'}}>
         {hora}
         {minuto}
         <Digito number={d5} tamanho={tamanho}/>

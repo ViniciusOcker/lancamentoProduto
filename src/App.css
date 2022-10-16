@@ -1,0 +1,40 @@
+.EmBreve{
+    position:absolute;
+    color: white;
+    margin: 0;
+    padding: 0;
+    transform: translate(-50%,-50%);
+    top: 50%;
+    left: 50%;
+}
+.EmBreve span{
+    color: white;
+    opacity: 0;
+}
+@keyframes ponto1 {
+    0%   {opacity: 0;}
+    25%  {opacity: 1;}
+    50%  {opacity: 1;}
+    100% {opacity: 1;}
+}
+.EmBreve span.ponto1{
+    animation: 1s linear 1s infinite alternate ponto1;
+}
+@keyframes ponto2 {
+    0%   {opacity: 0;}
+    25%  {opacity: 0;}
+    50%  {opacity: 1;}
+    100% {opacity: 1;}
+}
+.EmBreve span.ponto2{
+    animation: 1s linear 1s infinite alternate ponto2;
+}
+@keyframes ponto3 {
+    0%   {opacity: 0;}
+    25%  {opacity: 0;}
+    50%  {opacity: 0;}
+    100% {opacity: 1;}
+}
+.EmBreve span.ponto3{
+    animation: 1s linear 1s infinite alternate ponto3;
+}
