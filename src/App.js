@@ -52,6 +52,20 @@ class App extends React.Component {
           time.minuto = Math.floor(time.segundo/(60));
           time.segundo = time.segundo%(60);
         }
+        else if(this.state.emBreve === false){
+          fetch('/status.json')
+          .then(res => res.json())
+        .then(
+          (result) => {
+            if(result.ok === true){
+              window.location.reload();
+            }
+          },
+          (error) => {
+            console.error(error);
+          }
+        )
+        }
       }
       this.setState(prevState => {
         return {
