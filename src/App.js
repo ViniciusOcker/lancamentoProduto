@@ -55,16 +55,16 @@ class App extends React.Component {
         else if(this.state.emBreve === false){
           fetch('/status.json')
           .then(res => res.json())
-        .then(
-          (result) => {
-            if(result.ok === true){
-              window.location.reload();
+          .then(
+            (result) => {
+              if(result.ok === true){
+                window.location.reload();
+              }
+            },
+            (error) => {
+              console.error(error);
             }
-          },
-          (error) => {
-            console.error(error);
-          }
-        )
+          )
         }
       }
       this.setState(prevState => {
