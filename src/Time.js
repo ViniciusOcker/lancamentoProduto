@@ -1,5 +1,5 @@
 import React from 'react';
-import Digito from './Digito';
+import DigitoRetro from './DigitoRetro';
 import DoisPontos from './DoisPontos';
 
 class Time extends React.Component {
@@ -16,23 +16,23 @@ class Time extends React.Component {
     let minuto = null;
     if(time.hora !== 0 || time.dias === true){
         hora = <>
-            <Digito number={d1} tamanho={tamanho} />
-            <Digito number={d2} tamanho={tamanho} />
+            <DigitoRetro number={d1} tamanho={tamanho} />
+            <DigitoRetro number={d2} tamanho={tamanho} />
             <DoisPontos tamanho={tamanho} />
         </>
     }
     if(time.hora !== 0 || time.minuto !== 0 || time.dias === true){
         minuto = <>
-            <Digito number={d3} tamanho={tamanho}/>
-            <Digito number={d4} tamanho={tamanho}/>
+            <DigitoRetro number={d3} tamanho={tamanho}/>
+            <DigitoRetro number={d4} tamanho={tamanho}/>
             <DoisPontos tamanho={tamanho}/>
         </>
     }
     return (<div style={{display: 'flex', alignSelf: 'center', height: (36 * tamanho) + 'px'}}>
         {hora}
         {minuto}
-        <Digito number={d5} tamanho={tamanho}/>
-        <Digito number={d6} tamanho={tamanho}/>
+        <DigitoRetro number={d5} tamanho={tamanho}/>
+        <DigitoRetro number={d6} tamanho={tamanho}/>
     </div>);
   }
 }

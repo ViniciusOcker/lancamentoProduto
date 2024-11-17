@@ -1,5 +1,5 @@
 import React from 'react';
-import Digito from './Digito';
+import Digito from './DigitoRetro';
 
 class Dia extends React.Component {
     render(){

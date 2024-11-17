@@ -1,7 +1,7 @@
 import './digito.css';
 import React from 'react';
 
-class Digito extends React.Component {
+class DigitoRetro extends React.Component {
   render() {
     let tamanho = 10 * this.props.tamanho;
     let grossura = 2 * this.props.tamanho;
@@ -18,4 +18,4 @@ class Digito extends React.Component {
     );
   }
 }
-export default Digito;
+export default DigitoRetro;
