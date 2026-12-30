@@ -2,8 +2,9 @@
 
 ## Prerequisites
 
-- **Node.js** ≥ 20.19 (or ≥ 22.12) and **npm** ≥ 7 — verified on Node v26.15.1 / npm 11.21.3.
-  (Vite 8 requirement; the old Create React App constraint no longer applies.)
+- **Node.js 26 LTS** (`>=26.0.0`, declared in `package.json` `engines` and pinned in
+  `.nvmrc`) and **npm** ≥ 7 — verified on Node v26.15.1 / npm 11.21.3.
+  With nvm, run `nvm use` in the repo root to select the pinned version.
 - No database, no backend services, no API keys.
 
 ## 1. Install Dependencies

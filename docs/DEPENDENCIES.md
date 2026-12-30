@@ -1,14 +1,14 @@
 # Dependencies
 
-Last updated: 2026-12-30 (after the dependency-update + CRA→Vite migration).
-Audit performed with `npm outdated`, `npm audit`, and `npm ls` against the committed
-`package-lock.json`.
+Last updated: 2026-12-30 (Node 26 LTS alignment + latest-stable verification).
+Audit performed with `npm outdated`, `npm view`, `npm audit`, and `npm ci` against the
+committed `package-lock.json`.
 
 ## Runtime / Tooling Versions
 
 | Tool | Version | Notes |
 |---|---|---|
-| Node.js | v26.15.1 | Meets Vite 8 requirement (`^20.19.0 \|\| >=22.12.0`) |
+| Node.js | v26.15.1 | **Node 26 LTS** — project declares `engines.node >=26.0.0` and pins `.nvmrc` = 26 (also satisfies Vite 8's `^20.19.0 \|\| >=22.12.0`) |
 | npm | 11.21.3 | lockfile v3 |
 | Build tool | **Vite 8.4.6** + `@vitejs/plugin-react` 6.4.0 | Replaced Create React App (deprecated/EOL) |
 | Test runner | **Vitest 5.1.2** + jsdom 31.3.0 | Replaced CRA's bundled Jest 27 |
@@ -44,13 +44,31 @@ Audit performed with `npm outdated`, `npm audit`, and `npm ls` against the commi
 | @babel/plugin-proposal-private-property-in-object 7.21.11 | Temporary workaround added mid-migration for a CRA phantom-dependency warning; unnecessary once CRA is gone. |
 | web-vitals 2.1.4 | Superseded by 6.2.3 (breaking API change handled in `reportWebVitals.js`). |
 
+## Latest-Stable Verification (2026-12-30)
+
+Performed on branch `chore/upgrade-node26-react-vite` against the live npm registry
+(`https://registry.npmjs.org/`):
+
+- `npm outdated` → no output (exit 0); `npm view <pkg> version` for every direct
+  dependency matches the installed version. **No version bumps were required** — all
+  direct dependencies are already on their `latest` stable dist-tag. (Newer Vite
+  `8.5.0-beta.0` and Vitest `5.2.0-beta.3` releases are pre-release only and were
+  intentionally not adopted.)
+- `npm update --dry-run` → `up to date` (no in-range transitive updates available).
+- Node 26 LTS alignment: `node -v` → v26.15.1; `package.json` now declares
+  `"engines": { "node": ">=26.0.0" }` and `.nvmrc` pins `26`.
+- No code or config changes were needed for compatibility with the current stack.
+- Verification loop: `npm ci` → `npm run build` → `npm test` (3/3) → `npm audit`
+  (0 vulnerabilities).
+
 ## Security Posture
 
 | Stage | Vulnerabilities |
 |---|---|
 | Baseline (CRA toolchain) | **72** (4 critical, 40 high, 17 moderate, 11 low) |
 | After `npm update` + `npm audit fix` (in-range) | 37 (1 critical — `websocket-driver` via webpack-dev-server; all remaining roots in react-scripts) |
-| **After CRA → Vite migration (current)** | **0** |
+| After CRA → Vite migration | **0** |
+| **After Node 26 LTS alignment + latest-stable verification (current)** | **0** |
 
 ## Migration Steps Actually Applied (incremental)
 
@@ -92,5 +110,9 @@ Audit performed with `npm outdated`, `npm audit`, and `npm ls` against the commi
 - `public/conf.json` remains gitignored and required at runtime (see `SETUP_AND_RUN.md`);
   Vite serves `public/` at the root exactly like CRA did, and `public/status.json` polling
   is unaffected.
+- Vite 8 prints a non-fatal warning during build/test: `vite.config.js` uses ESM syntax in
+  a file loaded as CommonJS (`configLoader: 'native'` is planned to become the default in a
+  future major). Build and tests pass unchanged; a future cleanup can rename it to
+  `vite.config.mjs` or set `"type": "module"` in `package.json`.
 - Recommend keeping Dependabot enabled: with the Vite toolchain, `npm audit fix` can now
   actually resolve future advisories (no more EOL-rooted dead ends).

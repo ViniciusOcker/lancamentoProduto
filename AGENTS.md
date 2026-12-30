@@ -16,7 +16,7 @@ Full architecture, directory layout, data flow, and external integrations:
 - **React 19.3** (class components, no router, no state library, no TypeScript)
 - **Vite 8** (`@vitejs/plugin-react`) — build tool and dev server (migrated off Create React App, which is deprecated/EOL)
 - **Vitest 5** + jsdom + Testing Library — test runner
-- **npm** (lockfile v3) — Node.js ≥ 20.19 / ≥ 22.12 required (verified on Node 26)
+- **npm** (lockfile v3) — **Node.js 26 LTS** required (`engines.node >=26.0.0`, pinned in `.nvmrc`; verified on Node 26.15.1)
 - Runtime config: `public/conf.json` (**gitignored, required at runtime**) and
   `public/status.json` (committed) — both fetched by the app at the site root.
 
