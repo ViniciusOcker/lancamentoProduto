@@ -7,7 +7,7 @@ launch approaches, plus an "Em breve" (coming soon) mode. Built with **React 19*
 
 ## Prerequisites
 
-- **Node.js** ≥ 20.19 (or ≥ 22.12)
+- **Node.js 26 LTS** (`>=26.0.0`; pinned in `.nvmrc` — `nvm use` selects it automatically)
 - **npm** ≥ 7
 
 ## Setup
