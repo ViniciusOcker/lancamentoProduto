@@ -1,6 +1,6 @@
 # Dependencies
 
-Last updated: 2026-12-30 (Node 26 LTS alignment + latest-stable verification).
+Last updated: 2026-12-30 (Node 26 LTS alignment + latest-stable re-verification).
 Audit performed with `npm outdated`, `npm view`, `npm audit`, and `npm ci` against the
 committed `package-lock.json`.
 
@@ -47,19 +47,21 @@ committed `package-lock.json`.
 ## Latest-Stable Verification (2026-12-30)
 
 Performed on branch `chore/upgrade-node26-react-vite` against the live npm registry
-(`https://registry.npmjs.org/`):
+(`https://registry.npmjs.org/`), including a re-verification after the config-resilience
+and Roboto countdown changes:
 
 - `npm outdated` → no output (exit 0); `npm view <pkg> version` for every direct
   dependency matches the installed version. **No version bumps were required** — all
   direct dependencies are already on their `latest` stable dist-tag. (Newer Vite
   `8.5.0-beta.0` and Vitest `5.2.0-beta.3` releases are pre-release only and were
   intentionally not adopted.)
-- `npm update --dry-run` → `up to date` (no in-range transitive updates available).
-- Node 26 LTS alignment: `node -v` → v26.15.1; `package.json` now declares
+- `npm update --dry-run` / `npm install` → `up to date` (no in-range transitive or
+  manifest updates available); committed `package-lock.json` remains reproducible.
+- Node 26 LTS alignment: `node -v` → v26.15.1; `package.json` declares
   `"engines": { "node": ">=26.0.0" }` and `.nvmrc` pins `26`.
 - No code or config changes were needed for compatibility with the current stack.
-- Verification loop: `npm ci` → `npm run build` → `npm test` (3/3) → `npm audit`
-  (0 vulnerabilities).
+- Verification loop: `npm ci` → `npm run build` → `npm test` (18/18 tests, 4 files) →
+  `npm audit` (0 vulnerabilities).
 
 ## Security Posture
 
@@ -104,9 +106,9 @@ Performed on branch `chore/upgrade-node26-react-vite` against the live npm regis
 - **Nothing is intentionally held back** — every direct dependency is at its latest release.
 - `@testing-library/user-event` is installed but unused by the current tests; kept deliberately
   for future interaction tests (zero runtime cost, dev-only).
-- The App's `setInterval` in `App.jsx` is never cleared on unmount (pre-existing behavior,
-  unchanged); the test suite works around it. A future cleanup could clear it in
-  `componentWillUnmount`/`useEffect` cleanup.
+- The App's 1s `setInterval` is cleared in `componentWillUnmount` (covered by a
+  regression test in `src/App.test.jsx`), so the suite no longer needs to work around a
+  leaked interval.
 - `public/conf.json` remains gitignored and required at runtime (see `SETUP_AND_RUN.md`);
   Vite serves `public/` at the root exactly like CRA did, and `public/status.json` polling
   is unaffected.
