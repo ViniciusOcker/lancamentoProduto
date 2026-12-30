@@ -31,6 +31,10 @@ The app **does require a runtime configuration file** that is *not* committed
 }
 ```
 
+If `/conf.json` is missing, unreachable, malformed, or lacks a valid `lancamento` date,
+the app renders a centered fallback message instead of crashing. `porcetagem` defaults to
+`0` (clamped to `0–100`) and `emBreve` defaults to `false` when omitted/invalid.
+
 `public/status.json` **is** committed (`{ "ok": false }`). It is polled once the launch
 date has passed; setting `"ok": true` makes the app reload the page. In production these
 files are typically generated/managed by the deployment. Vite serves `public/` at the site
@@ -65,12 +69,18 @@ npm run test:watch # watch mode
 
 - Runner: **Vitest 5** with the jsdom environment (configured in `vite.config.js`);
   `src/setupTests.js` loads `@testing-library/jest-dom/vitest` matchers.
-- Suite: `src/App.test.jsx` (3 tests):
+- Suite: `src/App.test.jsx` (9 tests):
   1. shows the "Aguarde" waiting state before `/conf.json` resolves,
   2. shows "Em breve" when the config sets `emBreve: true`,
-  3. replaces the placeholder with the countdown once a future launch date is known.
+  3. replaces the placeholder with the countdown once a future launch date is known,
+  4. shows the fallback UI for a 404/non-OK `/conf.json`,
+  5. shows the fallback UI when the fetch rejects,
+  6. shows the fallback UI for malformed JSON,
+  7. shows the fallback UI for incomplete config or invalid launch date,
+  8. safely defaults invalid optional numeric values,
+  9. clears the countdown interval on unmount.
   All tests mock `fetch` and clean up the App's 1s `setInterval` between tests.
-- Status: **3/3 passing** (the stale CRA-template "learn react" test was rewritten
+- Status: **9/9 passing** (the stale CRA-template "learn react" test was rewritten
   during the dependency migration — see `DEPENDENCIES.md`).
 
 ## Quick Checklist (fresh clone)
@@ -78,5 +88,5 @@ npm run test:watch # watch mode
 1. `npm ci`
 2. Create `public/conf.json` (see §2)
 3. `npm run dev` → verify the countdown renders at http://localhost:3000
-4. `npm test` → expect 3/3 passing
+4. `npm test` → expect 9/9 passing
 5. `npm run build && npm run preview` → verify `dist/` output

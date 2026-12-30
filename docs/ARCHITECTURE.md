@@ -32,7 +32,7 @@ served from the web root at runtime (see *External Integrations*).
 │   ├── DoisPontos.jsx    # Two-dot colon separator
 │   ├── ImagemFundo.jsx   # Full-screen background image; opacity = porcetagem/100, 3s transition
 │   ├── App.css, Crono.css, digito.css, doispontos.css, index.css  # Styling (plain CSS)
-│   ├── App.test.jsx      # Vitest suite (3 tests, all passing)
+│   ├── App.test.jsx      # Vitest suite (9 tests, all passing)
 │   ├── setupTests.js     # Imports @testing-library/jest-dom/vitest matchers
 │   └── reportWebVitals.js# Web Vitals reporter (web-vitals v6 on* API)
 ├── package.json          # Dependencies + Vite/Vitest scripts
@@ -47,13 +47,17 @@ served from the web root at runtime (see *External Integrations*).
   `reportWebVitals()`.
 - **`src/App.jsx`** — the only stateful component. It:
   1. On mount, `fetch`es `/conf.json` and stores `lancamento` (launch date), `porcetagem`
-     (0–100 background opacity), and `emBreve` (coming-soon flag) in state.
+     (0–100 background opacity), and `emBreve` (coming-soon flag) in state. Fetch failures,
+     non-OK HTTP responses, malformed JSON, and missing/invalid launch dates are handled
+     defensively and render a centered fallback message (`role="alert"`) instead of throwing;
+     `porcetagem` defaults to `0` and is clamped to `0–100`, and `emBreve` defaults to `false`.
   2. Starts a `setInterval` (1000 ms) that recomputes days/hours/minutes/seconds until the
-     launch date. When the date passes and `emBreve === false`, it polls `/status.json`;
-     if `{ "ok": true }` it does a full `window.location.reload()` (used to flip the page
-     from "countdown" to whatever the server-side status signals — e.g. the product being
-     live).
-  3. Renders either the "Em breve..." heading (when `emBreve`) or `ImagemFundo` + `Crono`.
+     launch date and clears it in `componentWillUnmount`. When the date passes and
+     `emBreve === false`, it polls `/status.json`; if `{ "ok": true }` it does a full
+     `window.location.reload()` (used to flip the page from "countdown" to whatever the
+     server-side status signals — e.g. the product being live).
+  3. Renders either the fallback error message (invalid/missing config), the "Em breve..."
+     heading (when `emBreve`), or `ImagemFundo` + `Crono`.
 - **Presentation components** (`Crono`, `Dia`, `Time`, `DigitoRetro`, `DoisPontos`) are pure
   class components driven entirely by props. Digits are rendered as seven absolutely-positioned
   CSS rectangles; `digito.css` defines which segments light up for each `digito-numero-N`
@@ -71,7 +75,8 @@ served from the web root at runtime (see *External Integrations*).
         │
         ├── setInterval 1s ──► time { dia, hora, minuto, segundo } ──► Crono ──► Dia / Time ──► DigitoRetro / DoisPontos
         │
-        └── emBreve ──► "Em breve..." heading  OR  ImagemFundo(opacity=porcetagem/100) + Crono
+        ├── emBreve ──► "Em breve..." heading  OR  ImagemFundo(opacity=porcetagem/100) + Crono
+└── fetch/validation error ──► fallback UI ("Não foi possível carregar as configurações.")
 
 After launch date passes (and emBreve === false):
    /status.json polled every second ──► { ok: true } ──► window.location.reload()
