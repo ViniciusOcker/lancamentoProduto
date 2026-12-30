@@ -1,70 +1,55 @@
-# Getting Started with Create React App
+# lancamento-produto
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A small client-side-only Single Page Application that displays a retro seven-segment
+**countdown timer** to a product launch date, with a background image that fades in as the
+launch approaches, plus an "Em breve" (coming soon) mode. Built with **React 19**,
+**Vite 8**, and **Vitest 5** — no backend required.
 
-## Available Scripts
+## Prerequisites
 
-In the project directory, you can run:
+- **Node.js** ≥ 20.19 (or ≥ 22.12)
+- **npm** ≥ 7
 
-### `npm start`
+## Setup
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+1. Install dependencies:
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+   ```bash
+   npm ci
+   ```
 
-### `npm test`
+2. Create the runtime config file `public/conf.json` (gitignored — not committed):
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+   ```json
+   {
+     "lancamento": "2026-12-31T18:00:00",
+     "porcetagem": 0,
+     "emBreve": false
+   }
+   ```
 
-### `npm run build`
+   - `lancamento` — ISO date of the product launch
+   - `porcetagem` — 0–100: background image opacity at page load
+   - `emBreve` — `true` shows "Em breve..." instead of the timer
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+   `public/status.json` **is** committed (`{ "ok": false }`); it is polled after the launch
+   date has passed and setting `"ok": true` makes the app reload the page. In production,
+   both files are served from the site root.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Commands
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+| Task | Command |
+|---|---|
+| Development server (http://localhost:3000) | `npm run dev` (or `npm start`) |
+| Run tests once | `npm test` |
+| Tests in watch mode | `npm run test:watch` |
+| Production build (`dist/`) | `npm run build` |
+| Serve the production build locally | `npm run preview` |
+| Security check (expect 0 vulnerabilities) | `npm audit` |
 
-### `npm run eject`
+## Documentation
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — full architecture, directory layout, and data flow
+- [docs/SETUP_AND_RUN.md](docs/SETUP_AND_RUN.md) — setup, run, test, and deployment details
+- [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) — dependency versions, update policy, and migration history
+- [AGENTS.md](AGENTS.md) — instructions for AI coding agents and contributors
