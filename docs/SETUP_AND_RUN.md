@@ -22,18 +22,39 @@ The application reads **no** environment variables — no `.env` file is require
 The app **does require a runtime configuration file** that is *not* committed
 (gitignored: `/public/conf.json`). Create it before running:
 
-```bash
-# public/conf.json
+```jsonc
+// public/conf.json
 {
-  "lancamento": "2026-12-31T18:00:00",   // ISO date of the product launch
-  "porcetagem": 0,                        // 0–100: background image opacity at page load
-  "emBreve": false                        // true => show "Em breve..." instead of the timer
+  "lancamento": "2026-12-31T18:00:00",   // required ISO launch date
+  "emBreve": false,                       // true => show "Em breve..." instead of the timer
+  "imagem": "/minha-imagem.jpg",          // optional background image URL/path; omit for solid dark
+  "transparencia": {
+    "modo": "timed",                      // "default" | "fixed" | "timed"
+    "valor": 50,                          // fixed mode: transparency % (0–100)
+    "inicio": "2026-12-01T00:00:00",      // timed mode: ISO date before lancamento
+    "porcentagemInicio": 100,             // timed mode: transparency % (0–100) before inicio
+    "porcentagemFim": 0                   // timed mode: transparency % (0–100) at/after launch
+  }
 }
 ```
 
-If `/conf.json` is missing, unreachable, malformed, or lacks a valid `lancamento` date,
-the app renders a centered fallback message instead of crashing. `porcetagem` defaults to
-`0` (clamped to `0–100`) and `emBreve` defaults to `false` when omitted/invalid.
+**Transparency convention (`transparencia.*`)**: percentages are *transparency*
+percentages — `0` = fully opaque (visible), `100` = fully transparent (invisible). CSS
+opacity is `(100 - transparency) / 100`. The optional legacy top-level `porcetagem` is an
+*opacity* percentage (`0` = invisible, `100` = fully opaque, default `0`) used by
+`default` mode for backward compatibility.
+
+- `transparencia.modo`: `"default"` (legacy `porcetagem` opacity), `"fixed"` (constant
+  `valor`, clamped `0–100`), or `"timed"` (holds `porcentagemInicio` before `inicio`,
+  interpolates linearly to `porcentagemFim` until `lancamento`, then holds the end value).
+- Invalid/incomplete `transparencia` or `timed` configs (bad date, missing/non-numeric
+  percentages, `inicio >= lancamento`) fail safely and fall back to `default` mode.
+- `imagem` is optional: there is **no bundled `public/page.jpg`**. With no image, or if the
+  configured image fails to load, the app shows the solid dark background cleanly (no
+  broken image icon or runtime error).
+- If `/conf.json` is missing, unreachable, malformed, or lacks a valid `lancamento` date,
+  the app renders a centered fallback message instead of crashing. `emBreve` defaults to
+  `false` when omitted/invalid.
 
 `public/status.json` **is** committed (`{ "ok": false }`). It is polled once the launch
 date has passed; setting `"ok": true` makes the app reload the page. In production these
@@ -72,10 +93,16 @@ npm run test:watch # watch mode
 
 - Runner: **Vitest 5** with the jsdom environment (configured in `vite.config.js`);
   `src/setupTests.js` loads `@testing-library/jest-dom/vitest` matchers.
-- Suite (**18 tests** across 4 files):
-  - `src/App.test.jsx` (9 tests): waiting state; "Em breve" mode; countdown rendering;
+- Suite (**35 tests** across 6 files):
+  - `src/App.test.jsx` (13 tests): waiting state; "Em breve" mode; countdown rendering;
     fallback UI for 404/non-OK, network failure, malformed JSON, incomplete config or
-    invalid date; safe numeric defaults; interval cleanup on unmount.
+    invalid date; missing-image solid dark fallback; default/fixed/timed opacity modes;
+    invalid timed config fallback; interval cleanup on unmount.
+  - `src/ImagemFundo.test.jsx` (3 tests): optional image with clamped opacity, no-image
+    fallback, and clean fallback when the image fails to load.
+  - `src/transparencia.test.js` (10 tests): default/legacy opacity, fixed clamping and
+    fallback, timed before/midpoint/after interpolation, clamping, and five invalid timed
+    config fallback cases.
   - `src/Digito.test.jsx` (3 tests): overlapping outgoing/incoming crossfade layers,
     hidden digit slot keeps its layout space, normal visible slot.
   - `src/Dia.test.jsx` (3 tests): leading zeros hidden while keeping three slots for
@@ -83,7 +110,7 @@ npm run test:watch # watch mode
   - `src/Time.test.jsx` (3 tests): leading zero hidden for seconds-only and leading time
     group, padded groups when days are present.
   All App tests mock `fetch` and clean up the 1s `setInterval` between tests.
-- Status: **18/18 passing** (the stale CRA-template "learn react" test was rewritten
+- Status: **35/35 passing** (the stale CRA-template "learn react" test was rewritten
   during the dependency migration — see `DEPENDENCIES.md`).
 
 ## Quick Checklist (fresh clone)
@@ -91,5 +118,5 @@ npm run test:watch # watch mode
 1. `npm ci`
 2. Create `public/conf.json` (see §2)
 3. `npm run dev` → verify the countdown renders at http://localhost:3000
-4. `npm test` → expect 18/18 passing
+4. `npm test` → expect 35/35 passing
 5. `npm run build && npm run preview` → verify `dist/` output

@@ -5,8 +5,9 @@ Instructions for AI coding agents (and humans) working in this repository.
 ## Project Overview
 
 `lancamento-produto` is a small **client-side-only** Single Page Application that displays a
-retro seven-segment **countdown timer** to a product launch date, with a background image that
-fades in as the launch approaches, plus an "Em breve" (coming soon) mode.
+smooth Roboto **countdown timer** to a product launch date, with an optional background image
+and configurable default/fixed/time-ramped transparency (solid dark fallback when no image is
+configured), plus an "Em breve" (coming soon) mode.
 
 Full architecture, directory layout, data flow, and external integrations:
 **see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)**.
@@ -25,7 +26,7 @@ Full architecture, directory layout, data flow, and external integrations:
 | Path | Purpose |
 |---|---|
 | `src/` | All application code. JSX-containing files use the `.jsx` extension (Vite 8/oxc does not parse JSX in `.js`) |
-| `public/` | Static assets served at the site root (`page.jpg`, `status.json`, `conf.json` at runtime) |
+| `public/` | Static assets served at the site root (`status.json`, `conf.json` at runtime; no bundled background image) |
 | `index.html` | Vite entry HTML (project root, not `public/`) |
 | `vite.config.js` | Vite + Vitest config (jsdom env, port 3000) |
 | `docs/` | `ARCHITECTURE.md`, `DEPENDENCIES.md`, `SETUP_AND_RUN.md` — keep in sync with changes |

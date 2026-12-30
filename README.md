@@ -1,9 +1,9 @@
 # lancamento-produto
 
-A small client-side-only Single Page Application that displays a retro seven-segment
-**countdown timer** to a product launch date, with a background image that fades in as the
-launch approaches, plus an "Em breve" (coming soon) mode. Built with **React 19**,
-**Vite 8**, and **Vitest 5** — no backend required.
+A small client-side-only Single Page Application that displays a smooth Roboto
+**countdown timer** to a product launch date, with an optional background image and
+configurable transparency modes, plus an "Em breve" (coming soon) mode. Built with
+**React 19**, **Vite 8**, and **Vitest 5** — no backend required.
 
 ## Prerequisites
 
@@ -23,14 +23,24 @@ launch approaches, plus an "Em breve" (coming soon) mode. Built with **React 19*
    ```json
    {
      "lancamento": "2026-12-31T18:00:00",
-     "porcetagem": 0,
-     "emBreve": false
+     "emBreve": false,
+     "imagem": "/minha-imagem.jpg",
+     "transparencia": {
+       "modo": "timed",
+       "inicio": "2026-12-01T00:00:00",
+       "porcentagemInicio": 100,
+       "porcentagemFim": 0
+     }
    }
    ```
 
-   - `lancamento` — ISO date of the product launch
-   - `porcetagem` — 0–100: background image opacity at page load
+   - `lancamento` — required ISO date of the product launch
    - `emBreve` — `true` shows "Em breve..." instead of the timer
+   - `imagem` — optional background image URL/path; omitted/failed image uses solid dark
+   - `transparencia.modo` — `default` (legacy `porcetagem` opacity), `fixed` (`valor`),
+     or `timed` (`inicio`, `porcentagemInicio`, `porcentagemFim`); transparency percentages
+     use `0` = opaque, `100` = transparent
+   - Legacy `porcetagem` (0–100 opacity, default 0) is still supported for `default` mode
 
    `public/status.json` **is** committed (`{ "ok": false }`); it is polled after the launch
    date has passed and setting `"ok": true` makes the app reload the page. In production,
