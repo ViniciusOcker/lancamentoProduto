@@ -26,6 +26,9 @@
     transform: translate(-50%,-50%);
     top: 50%;
     left: 50%;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
 }
 .EmBreve span{
     color: white;

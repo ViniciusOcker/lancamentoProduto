@@ -1,4 +1,30 @@
-.doisPontos *{
+.doisPontos {
   position: relative;
-  background-color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.4em;
+  height: 1em;
+  line-height: 1;
+  user-select: none;
+}
+
+.doisPontos::before,
+.doisPontos::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 0.12em;
+  height: 0.12em;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.9);
+  transform: translateX(-50%);
+}
+
+.doisPontos::before {
+  top: 0.3em;
+}
+
+.doisPontos::after {
+  bottom: 0.3em;
 }

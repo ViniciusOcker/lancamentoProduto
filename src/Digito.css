@@ -1,0 +1,61 @@
+.digito {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1ch;
+  height: 1em;
+  line-height: 1;
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  font-weight: 400;
+  user-select: none;
+}
+
+.digito-camada {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  will-change: opacity;
+  backface-visibility: hidden;
+}
+
+.digito-entrada {
+  z-index: 1;
+  animation: digito-fade-in 320ms ease-out both;
+}
+
+.digito-saida {
+  z-index: 0;
+  pointer-events: none;
+  animation: digito-fade-out 320ms ease-out both;
+}
+
+@keyframes digito-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes digito-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .digito-entrada,
+  .digito-saida {
+    animation-duration: 1ms;
+  }
+}

@@ -48,6 +48,9 @@ npm run dev        # or: npm start  (alias kept for familiarity)
 ```
 
 - Serves at [http://localhost:3000](http://localhost:3000) with hot module replacement.
+- The timer typography loads **Roboto** from Google Fonts via `index.html`. Without network
+  access the browser falls back to the system sans-serif stack
+  (`'Roboto', -apple-system, BlinkMacSystemFont, sans-serif`) with no functional impact.
 
 ## 4. Build for Production
 
@@ -69,18 +72,18 @@ npm run test:watch # watch mode
 
 - Runner: **Vitest 5** with the jsdom environment (configured in `vite.config.js`);
   `src/setupTests.js` loads `@testing-library/jest-dom/vitest` matchers.
-- Suite: `src/App.test.jsx` (9 tests):
-  1. shows the "Aguarde" waiting state before `/conf.json` resolves,
-  2. shows "Em breve" when the config sets `emBreve: true`,
-  3. replaces the placeholder with the countdown once a future launch date is known,
-  4. shows the fallback UI for a 404/non-OK `/conf.json`,
-  5. shows the fallback UI when the fetch rejects,
-  6. shows the fallback UI for malformed JSON,
-  7. shows the fallback UI for incomplete config or invalid launch date,
-  8. safely defaults invalid optional numeric values,
-  9. clears the countdown interval on unmount.
-  All tests mock `fetch` and clean up the App's 1s `setInterval` between tests.
-- Status: **9/9 passing** (the stale CRA-template "learn react" test was rewritten
+- Suite (**18 tests** across 4 files):
+  - `src/App.test.jsx` (9 tests): waiting state; "Em breve" mode; countdown rendering;
+    fallback UI for 404/non-OK, network failure, malformed JSON, incomplete config or
+    invalid date; safe numeric defaults; interval cleanup on unmount.
+  - `src/Digito.test.jsx` (3 tests): overlapping outgoing/incoming crossfade layers,
+    hidden digit slot keeps its layout space, normal visible slot.
+  - `src/Dia.test.jsx` (3 tests): leading zeros hidden while keeping three slots for
+    1-digit, 2-digit, and 3-digit day counts.
+  - `src/Time.test.jsx` (3 tests): leading zero hidden for seconds-only and leading time
+    group, padded groups when days are present.
+  All App tests mock `fetch` and clean up the 1s `setInterval` between tests.
+- Status: **18/18 passing** (the stale CRA-template "learn react" test was rewritten
   during the dependency migration — see `DEPENDENCIES.md`).
 
 ## Quick Checklist (fresh clone)
@@ -88,5 +91,5 @@ npm run test:watch # watch mode
 1. `npm ci`
 2. Create `public/conf.json` (see §2)
 3. `npm run dev` → verify the countdown renders at http://localhost:3000
-4. `npm test` → expect 9/9 passing
+4. `npm test` → expect 18/18 passing
 5. `npm run build && npm run preview` → verify `dist/` output
