@@ -26,7 +26,7 @@ Full architecture, directory layout, data flow, and external integrations:
 | Path | Purpose |
 |---|---|
 | `src/` | All application code. JSX-containing files use the `.jsx` extension (Vite 8/oxc does not parse JSX in `.js`) |
-| `public/` | Static assets served at the site root (`status.json`, `conf.json` at runtime; no bundled background image) |
+| `public/` | Static assets served at the site root (`status.json`, `conf.json` at runtime; no bundled background image). Generated `public/conf.json` and `public/test-background.jpg` are gitignored |
 | `index.html` | Vite entry HTML (project root, not `public/`) |
 | `vite.config.js` | Vite + Vitest config (jsdom env, port 3000) |
 | `docs/` | `ARCHITECTURE.md`, `DEPENDENCIES.md`, `SETUP_AND_RUN.md` — keep in sync with changes |
@@ -49,6 +49,9 @@ npm test -- src/App.test.jsx        # run a single test file
 npm test -- -t "Em breve"           # run tests matching a name
 
 npm audit            # security check (must stay at 0 vulnerabilities)
+
+./setup-test.sh          # generate gitignored public/conf.json + test-background.jpg
+./setup-test.sh --force  # regenerate conf.json even if its launch date is still future
 
 ```
 

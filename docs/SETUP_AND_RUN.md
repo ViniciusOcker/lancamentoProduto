@@ -62,6 +62,33 @@ files are typically generated/managed by the deployment. Vite serves `public/` a
 root (same as CRA did), so `public/conf.json` is reachable as `/conf.json` in dev and in
 the built output.
 
+### Generate a local test environment (`setup-test.sh`)
+
+For a ready-to-use local configuration and background image, run the helper script from
+the repository root:
+
+```bash
+./setup-test.sh          # create or refresh config/image
+./setup-test.sh --force  # overwrite an existing future conf.json
+```
+
+What it does:
+
+- Generates `public/conf.json` with `lancamento` set to **10 days from today at 15:00
+  local time**, `emBreve: false`, and an `imagem` pointing to `/test-background.jpg`.
+- If `public/conf.json` already exists with a **future** `lancamento`, it keeps the file
+  untouched unless `--force` is passed. Past/invalid/missing configs are regenerated.
+- Randomly chooses `transparencia.modo`: 50% **fixed** (`valor` randomly `50`, `75`, or
+  `100` transparency %) or 50% **timed** (`inicio` yesterday at 15:00 local time,
+  `porcentagemInicio: 50`, `porcentagemFim: 0` = 100% opacity at launch).
+- Downloads a free stock landscape image from Picsum Photos
+  (`https://picsum.photos/1920/1080`) with `curl -fsSL` and saves it as
+  `public/test-background.jpg`. If the download fails, it prints a warning and still
+  leaves a valid `public/conf.json`; the app falls back cleanly to the solid dark
+  background.
+- Both `public/conf.json` and `public/test-background.jpg` are **gitignored** — never
+  commit generated test assets.
+
 ## 3. Run Locally (Development)
 
 ```bash
@@ -116,7 +143,7 @@ npm run test:watch # watch mode
 ## Quick Checklist (fresh clone)
 
 1. `npm ci`
-2. Create `public/conf.json` (see §2)
+2. Create `public/conf.json` manually (see §2) or run `./setup-test.sh`
 3. `npm run dev` → verify the countdown renders at http://localhost:3000
 4. `npm test` → expect 35/35 passing
 5. `npm run build && npm run preview` → verify `dist/` output
