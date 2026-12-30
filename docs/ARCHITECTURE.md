@@ -4,7 +4,7 @@
 
 `lancamento-produto` is a small **client-side-only** Single Page Application built with
 **Vite 8** and **React 19** (class components, no router,
-no state library). Migrated off Create React App in December 2026 — see `DEPENDENCIES.md`. It displays a retro seven-segment **countdown timer** to a product launch
+no state library). Migrated off Create React App in December 2026 — see `DEPENDENCIES.md`. It displays a smooth **Roboto countdown timer** to a product launch
 date, with a background image that fades in as the launch approaches. An "Em breve"
 (*coming soon*) mode shows an animated placeholder instead of the timer.
 
@@ -15,7 +15,7 @@ served from the web root at runtime (see *External Integrations*).
 
 ```
 .
-├── index.html            # Vite entry HTML shell (title: "Lançamento do produto")
+├── index.html            # Vite entry HTML shell (title: "Lançamento do produto") + Google Fonts Roboto link
 ├── vite.config.js        # Vite + Vitest configuration (jsdom, port 3000)
 ├── public/               # Static assets served as-is at the site root
 │   ├── manifest.json     # PWA manifest (default sample values)
@@ -26,13 +26,13 @@ served from the web root at runtime (see *External Integrations*).
 │   ├── index.jsx         # Entry point: ReactDOM.createRoot + <React.StrictMode><App/></React.StrictMode>
 │   ├── App.jsx           # Root component: fetches config, runs the 1s countdown interval
 │   ├── Crono.jsx         # Countdown container: shows "Aguarde..." or Dia + Time
-│   ├── Dia.jsx           # Day counter (3 digits, only rendered when dias > 0)
-│   ├── Time.jsx          # HH:MM:SS row composed of digits and colon separators
-│   ├── DigitoRetro.jsx   # Single retro seven-segment digit (0–9 via CSS classes)
-│   ├── DoisPontos.jsx    # Two-dot colon separator
+│   ├── Dia.jsx           # Day counter (3 digit slots, leading zeros hidden, rendered when dia > 0)
+│   ├── Time.jsx          # HH:MM:SS row composed of digit slots and colon separators
+│   ├── Digito.jsx        # Single Roboto digit slot with overlapping crossfade on change
+│   ├── DoisPontos.jsx    # Typographic two-dot colon separator
 │   ├── ImagemFundo.jsx   # Full-screen background image; opacity = porcetagem/100, 3s transition
-│   ├── App.css, Crono.css, digito.css, doispontos.css, index.css  # Styling (plain CSS)
-│   ├── App.test.jsx      # Vitest suite (9 tests, all passing)
+│   ├── App.css, Crono.css, Digito.css, doispontos.css, index.css  # Styling (plain CSS)
+│   ├── App.test.jsx, Digito.test.jsx, Dia.test.jsx, Time.test.jsx # Vitest suite (18 tests, all passing)
 │   ├── setupTests.js     # Imports @testing-library/jest-dom/vitest matchers
 │   └── reportWebVitals.js# Web Vitals reporter (web-vitals v6 on* API)
 ├── package.json          # Dependencies + Vite/Vitest scripts
@@ -58,12 +58,22 @@ served from the web root at runtime (see *External Integrations*).
      server-side status signals — e.g. the product being live).
   3. Renders either the fallback error message (invalid/missing config), the "Em breve..."
      heading (when `emBreve`), or `ImagemFundo` + `Crono`.
-- **Presentation components** (`Crono`, `Dia`, `Time`, `DigitoRetro`, `DoisPontos`) are pure
-  class components driven entirely by props. Digits are rendered as seven absolutely-positioned
-  CSS rectangles; `digito.css` defines which segments light up for each `digito-numero-N`
-  class.
-- **`ImagemFundo`** — renders `/page.jpg` full-viewport with `opacity` proportional to
-  `porcetagem`, transitioning over 3 s.
+- **Presentation components** (`Crono`, `Dia`, `Time`, `Digito`, `DoisPontos`) are pure
+  class components driven entirely by props. Typography uses **Roboto** (loaded from Google
+  Fonts in `index.html`) with the fallback stack
+  `'Roboto', -apple-system, BlinkMacSystemFont, sans-serif`, so the timer still renders if
+  the webfont request fails. Digits use `font-variant-numeric: tabular-nums` with fixed `1ch`
+  slots so widths never jitter.
+- **`Digito`** — one digit slot. When `number` changes, `getDerivedStateFromProps` keeps the
+  outgoing digit as `.digito-saida` underneath the incoming `.digito-entrada` in the exact
+  same absolute layer; CSS keyframes crossfade opacity (`1 → 0` and `0 → 1`) over 320 ms
+  (GPU-friendly, reduced-motion aware) and the outgoing layer is removed on `animationend`.
+  An `oculto` prop applies `visibility: hidden` to omit leading zeros while preserving the
+  slot width and layout alignment. `Dia` hides leading zeros in its three slots; `Time`
+  hides the leading zero of the first visible time group (seconds when only seconds remain,
+  minutes when hours are absent, hours otherwise) and keeps lower groups zero-padded.
+- **`ImagemFundo`** — renders `/page.jpg` full-viewport (cover/center) with `opacity`
+  proportional to `porcetagem`, transitioning over 3 s.
 
 ## Data Flow
 
@@ -73,7 +83,7 @@ served from the web root at runtime (see *External Integrations*).
         ▼
    App state { lancamento, emBreve, porcetagem }
         │
-        ├── setInterval 1s ──► time { dia, hora, minuto, segundo } ──► Crono ──► Dia / Time ──► DigitoRetro / DoisPontos
+        ├── setInterval 1s ──► time { dia, hora, minuto, segundo } ──► Crono ──► Dia / Time ──► Digito / DoisPontos
         │
         ├── emBreve ──► "Em breve..." heading  OR  ImagemFundo(opacity=porcetagem/100) + Crono
 └── fetch/validation error ──► fallback UI ("Não foi possível carregar as configurações.")
@@ -91,6 +101,7 @@ All data flow is one-way (props down); the only mutable state lives in `App`.
 | `/conf.json` (static file at web root) | in (fetch, once on mount) | Provides launch date (`lancamento`), fade percentage (`porcetagem`), and `emBreve` flag. **Gitignored** — supplied per deployment. |
 | `/status.json` (static file at web root) | in (fetch, polled after launch date) | Server-side status flag; `ok: true` forces a page reload. |
 | Web Vitals (`web-vitals` package) | out (performance metrics) | `reportWebVitals()` reports CLS/FID/FCP/LCP/TTFB to whatever callback is passed (currently none by default). |
+| Google Fonts (`fonts.googleapis.com` / `fonts.gstatic.com`) | in (stylesheet + webfont) | Loads the Roboto font referenced in `index.html`; browser falls back to `-apple-system` / `BlinkMacSystemFont` / `sans-serif` if unavailable. |
 | `/page.jpg`, favicon, logos | in (browser asset loads) | Visual assets from `public/`. |
 
 No API servers, databases, auth, or third-party scripts are referenced by the source code.

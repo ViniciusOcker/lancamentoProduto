@@ -3,13 +3,16 @@ import React from 'react';
 
 class DoisPontos extends React.Component {
   render() {
-    let grossura = 2 * this.props.tamanho;
+    const tamanho = this.props.tamanho || 4;
+    const fontSize = `clamp(1.75rem, ${tamanho * 2.4}vw, ${(tamanho * 1.65).toFixed(1)}rem)`;
     return (
-        <div style={{margin: 5 * this.props.tamanho}} className="doisPontos">
-            <div style={{width: grossura + 'px', height: grossura + 'px',left: 5 + 'px', top: (5*this.props.tamanho) + 'px'}}></div>
-            <div style={{width: grossura + 'px', height: grossura + 'px',left: 5 + 'px', top: (15*this.props.tamanho) + 'px'}} className="pontoBaixo"></div>
-        </div>
+      <span
+        className="doisPontos"
+        aria-hidden="true"
+        style={{ fontSize }}
+      ></span>
     );
   }
 }
+
 export default DoisPontos;
