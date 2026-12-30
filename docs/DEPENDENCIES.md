@@ -60,7 +60,7 @@ and Roboto countdown changes:
 - Node 26 LTS alignment: `node -v` → v26.15.1; `package.json` declares
   `"engines": { "node": ">=26.0.0" }` and `.nvmrc` pins `26`.
 - No code or config changes were needed for compatibility with the current stack.
-- Verification loop: `npm ci` → `npm run build` → `npm test` (18/18 tests, 4 files) →
+- Verification loop: `npm ci` → `npm run build` → `npm test` (35/35 tests, 6 files) →
   `npm audit` (0 vulnerabilities).
 
 ## Security Posture
@@ -109,6 +109,8 @@ and Roboto countdown changes:
 - The App's 1s `setInterval` is cleared in `componentWillUnmount` (covered by a
   regression test in `src/App.test.jsx`), so the suite no longer needs to work around a
   leaked interval.
+- `public/page.jpg` was removed in favor of an optional deployment-supplied `imagem` URL in
+  `conf.json`; missing/failed images fall back to the solid dark background.
 - `public/conf.json` remains gitignored and required at runtime (see `SETUP_AND_RUN.md`);
   Vite serves `public/` at the root exactly like CRA did, and `public/status.json` polling
   is unaffected.

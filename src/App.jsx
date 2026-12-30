@@ -2,6 +2,7 @@ import './App.css';
 import React from "react";
 import Crono from './Crono';
 import ImagemFundo from './ImagemFundo';
+import { normalizarTransparencia, calcularOpacidade } from './transparencia';
 
 const emptyTime = () => ({
   dia: 0,
@@ -20,15 +21,14 @@ const parseConfig = (raw) => {
     throw new Error('Data de lançamento inválida');
   }
 
-  const porcetagemNumero = Number(raw.porcetagem);
-  const porcetagem = Number.isFinite(porcetagemNumero)
-    ? Math.min(100, Math.max(0, porcetagemNumero))
-    : 0;
-
   return {
     lancamento,
-    porcetagem,
-    emBreve: raw.emBreve === true
+    emBreve: raw.emBreve === true,
+    transparencia: normalizarTransparencia(raw, lancamento),
+    imagem:
+      typeof raw.imagem === 'string' && raw.imagem.trim() !== ''
+        ? raw.imagem.trim()
+        : null
   };
 };
 
@@ -38,7 +38,9 @@ class App extends React.Component {
     this.state = {
       lancamento: null,
       emBreve: false,
-      porcetagem: 0,
+      transparencia: { modo: 'default', opacidadePadrao: 0 },
+      imagem: null,
+      now: Date.now(),
       configError: false,
       time: emptyTime()
     };
@@ -54,9 +56,10 @@ class App extends React.Component {
         return;
       }
 
+      const agora = Date.now();
       let time = emptyTime();
       if (this.state.lancamento !== null) {
-        let segundos = Math.floor((this.state.lancamento - Date.now()) / 1000);
+        let segundos = Math.floor((this.state.lancamento - agora) / 1000);
         if (segundos >= 0) {
           time.segundo = segundos;
           time.dia = Math.floor(time.segundo / (24 * 60 * 60));
@@ -83,7 +86,7 @@ class App extends React.Component {
             });
         }
       }
-      this.setState({ time });
+      this.setState({ time, now: agora });
     }, 1000);
   }
 
@@ -114,8 +117,10 @@ class App extends React.Component {
       }
       this.setState({
         lancamento: config.lancamento,
-        porcetagem: config.porcetagem,
         emBreve: config.emBreve,
+        transparencia: config.transparencia,
+        imagem: config.imagem,
+        now: Date.now(),
         configError: false
       });
     } catch (error) {
@@ -143,8 +148,13 @@ class App extends React.Component {
       </>);
     }
     else {
+      const opacidade = calcularOpacidade(
+        this.state.transparencia,
+        this.state.lancamento,
+        this.state.now
+      );
       return (<>
-        <ImagemFundo porcetagem={this.state.porcetagem} />
+        <ImagemFundo opacidade={opacidade} imagem={this.state.imagem} />
         <Crono time={this.state.time} />
       </>);
     }

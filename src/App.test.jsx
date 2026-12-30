@@ -32,6 +32,17 @@ const mockFetchConf = conf => {
   );
 };
 
+const getBackgroundOpacity = async (conf) => {
+  mockFetchConf(conf);
+  const { container, unmount } = render(<App />);
+  await waitFor(() => {
+    expect(container.querySelector('.ImagemFundo')).toBeInTheDocument();
+  });
+  const opacity = container.querySelector('.ImagemFundo').style.opacity;
+  unmount();
+  return opacity;
+};
+
 test('shows the waiting state before /conf.json resolves', () => {
   // fetch never resolves -> App keeps its initial state (lancamento: null, emBreve: false)
   vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
@@ -123,7 +134,7 @@ test('shows the fallback UI when /conf.json is incomplete or has an invalid date
   ).toBeInTheDocument();
 });
 
-test('defaults optional numeric values without breaking the countdown', async () => {
+test('falls back to the solid dark background when no background image is provided', async () => {
   mockFetchConf({
     lancamento: new Date(Date.now() + 86400000).toISOString(),
     porcetagem: 'invalid',
@@ -135,9 +146,121 @@ test('defaults optional numeric values without breaking the countdown', async ()
     },
     { timeout: 3000 }
   );
-  const background = container.querySelector('div[style*="page.jpg"]');
-  expect(background).toBeInTheDocument();
-  expect(background.style.opacity).toBe('0');
+  expect(container.querySelector('img')).not.toBeInTheDocument();
+  expect(container.querySelector('.ImagemFundo')).not.toBeInTheDocument();
+  expect(container.innerHTML).not.toContain('page.jpg');
+});
+
+test('uses the default transparency mode with legacy porcetagem opacity', async () => {
+  const futuro = new Date(Date.now() + 86400000).toISOString();
+  expect(
+    await getBackgroundOpacity({
+      lancamento: futuro,
+      porcetagem: 80,
+      emBreve: false,
+      transparencia: { modo: 'default' },
+      imagem: '/fundo.jpg',
+    })
+  ).toBe('0.8');
+  expect(
+    await getBackgroundOpacity({
+      lancamento: futuro,
+      emBreve: false,
+      imagem: '/fundo.jpg',
+    })
+  ).toBe('0');
+});
+
+test('applies a constant clamped opacity in fixed transparency mode', async () => {
+  const futuro = new Date(Date.now() + 86400000).toISOString();
+  expect(
+    await getBackgroundOpacity({
+      lancamento: futuro,
+      transparencia: { modo: 'fixed', valor: 25 },
+      imagem: '/fundo.jpg',
+    })
+  ).toBe('0.75');
+  expect(
+    await getBackgroundOpacity({
+      lancamento: futuro,
+      transparencia: { modo: 'fixed', valor: 150 },
+      imagem: '/fundo.jpg',
+    })
+  ).toBe('0');
+  expect(
+    await getBackgroundOpacity({
+      lancamento: futuro,
+      transparencia: { modo: 'fixed', valor: -20 },
+      imagem: '/fundo.jpg',
+    })
+  ).toBe('1');
+});
+
+test('ramps opacity in timed mode before start, at midpoint, and after launch', async () => {
+  const conf = {
+    lancamento: '2029-12-31T00:00:00Z',
+    emBreve: false,
+    imagem: '/fundo.jpg',
+    transparencia: {
+      modo: 'timed',
+      inicio: '2029-12-01T00:00:00Z',
+      porcentagemInicio: 100,
+      porcentagemFim: 0,
+    },
+  };
+  const dateSpy = vi.spyOn(Date, 'now');
+
+  const opacityAt = async (iso) => {
+    dateSpy.mockReturnValue(new Date(iso).getTime());
+    return getBackgroundOpacity(conf);
+  };
+
+  expect(await opacityAt('2029-11-15T00:00:00Z')).toBe('0');
+  expect(await opacityAt('2029-12-16T00:00:00Z')).toBe('0.5');
+  expect(await opacityAt('2030-01-05T00:00:00Z')).toBe('1');
+});
+
+test('falls back to default mode when timed transparency config is invalid', async () => {
+  const futuro = new Date(Date.now() + 86400000).toISOString();
+  const base = {
+    lancamento: futuro,
+    porcetagem: 60,
+    emBreve: false,
+    imagem: '/fundo.jpg',
+  };
+
+  expect(
+    await getBackgroundOpacity({
+      ...base,
+      transparencia: {
+        modo: 'timed',
+        inicio: 'invalid-date',
+        porcentagemInicio: 100,
+        porcentagemFim: 0,
+      },
+    })
+  ).toBe('0.6');
+  expect(
+    await getBackgroundOpacity({
+      ...base,
+      transparencia: {
+        modo: 'timed',
+        inicio: new Date(Date.now() + 1000).toISOString(),
+        porcentagemInicio: 100,
+      },
+    })
+  ).toBe('0.6');
+  expect(
+    await getBackgroundOpacity({
+      ...base,
+      transparencia: {
+        modo: 'timed',
+        inicio: futuro,
+        porcentagemInicio: 100,
+        porcentagemFim: 0,
+      },
+    })
+  ).toBe('0.6');
 });
 
 test('clears its countdown interval on unmount', () => {
